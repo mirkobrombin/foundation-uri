@@ -111,6 +111,22 @@ fn portOf(value String) u64 {
     port
 }
 
+test "names and passwords are apart" {
+    const both = read("redis://a%3Ab:c%2540:d@h/0")
+    expect(both.Name() == "a:b" && both.Password() == "c%40:d")
+    const one = read("redis://me%40x@h")
+    expect(one.Name() == "me@x" && one.Password() == "")
+    const word = read("redis://:word@h")
+    expect(word.Name() == "" && word.Password() == "word")
+    expect(read("redis://h").Name() == "" && read("/a").Password() == "")
+}
+
+test "servers have usual ports" {
+    expect(portOf("redis://h") == 6379 && portOf("postgres://h") == 5432)
+    expect(portOf("amqps://h") == 5671 && portOf("ftp://h") == 21)
+    expect(portOf("ft://h") == 0 && portOf("nats://h:1") == 1)
+}
+
 test "parts are found" {
     const whole = read("https://me%40x:p@Example.COM:8443/a%20b?q=1#top")
     expect(whole.User() == "me@x:p" && whole.Host() == "example.com")

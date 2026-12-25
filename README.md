@@ -4,7 +4,7 @@ Addresses of pages, files and names after RFC 3986, for Foundation programs that
 links.
 
 - `Parse` reads an address, whole or relative, into its `Scheme`, `Authority`, `Path`, `Query` and
-  `Fragment`. `User`, `Host` and `Port` look into the authority, and `Text` writes all again.
+  `Fragment`. `Name`, `Password`, `Host` and `Port` look into the authority, and `Text` writes all again.
 - `Resolve` finds what a link on a page leads to.
 - `Normal` writes an address in the one way that all its forms share, and `Equal` compares by it.
 - `Encode` gives a text the escapes that a `Segment`, a `Path`, a `Parameter` or a `Fragment` needs.

@@ -55,11 +55,26 @@ struct Uri {
     // Returns what is before the `@`, without escapes, or an empty text. It is
     // often a name, and must not hold a password.
     fn User(self) String {
-        const authority = octets.FromText(inside(self.Authority))
-        const at = lastOf(authority, 64) else {
+        plain(loginOf(self.Authority))
+    }
+
+    // Returns the name before the `@`, which ends at the first `:`, without
+    // escapes. It may hold a `:` that has an escape.
+    fn Name(self) String {
+        const all = octets.FromText(loginOf(self.Authority))
+        const at = all.Find(58, 0) else {
+            return plain(written(all))
+        }
+        plain(written(all.Part(0, at)))
+    }
+
+    // Returns the password before the `@`, without escapes, or an empty text.
+    fn Password(self) String {
+        const all = octets.FromText(loginOf(self.Authority))
+        const at = all.Find(58, 0) else {
             return ""
         }
-        plain(written(authority.Part(0, at)))
+        plain(written(all.Part(at + 1, all.Len())))
     }
 
     // Returns the name or the number of the host in small letters, without the
@@ -183,6 +198,14 @@ fn inside(value Option<String>) String {
     }
 }
 
+fn loginOf(value Option<String>) String {
+    const authority = octets.FromText(inside(value))
+    const at = lastOf(authority, 64) else {
+        return ""
+    }
+    written(authority.Part(0, at))
+}
+
 fn isSame(usual Option<u64>, port u64) bool {
     match usual {
         Some(number): number == port
@@ -266,8 +289,27 @@ fn isBefore(at usize, other Option<usize>) bool {
 fn usualPort(scheme String) Option<u64> {
     if scheme == "http" || scheme == "ws" return .Some(80)
     if scheme == "https" || scheme == "wss" return .Some(443)
-    if scheme == "ftp" return .Some(21)
-    if scheme == "ssh" return .Some(22)
+    serverPort(scheme)
+}
+
+fn serverPort(scheme String) Option<u64> {
+    const all = [
+        "ftp:21", "ssh:22", "sftp:22", "smtp:25", "ldap:389", "imap:143",
+        "smtps:465", "ldaps:636", "imaps:993", "mysql:3306",
+        "postgres:5432", "postgresql:5432", "redis:6379", "rediss:6379",
+        "amqp:5672", "amqps:5671", "mqtt:1883", "mqtts:8883", "nats:4222"
+    ]
+    for one in all {
+        if text.StartsWith(one, scheme + ":") {
+            const size = text.ByteLen(scheme) + 1
+            const data = octets.FromText(one)
+            const digits = data.Part(usize.From(size), data.Len())
+            const port = parse.U64(written(digits)) else {
+                return .None
+            }
+            return .Some(port)
+        }
+    }
     .None
 }
 

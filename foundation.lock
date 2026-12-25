@@ -1,7 +1,7 @@
 format foundation.lock/v1
-root uri 0.1.1
+root uri 0.1.2
 target linux
 package octets 0.1.2 sha256:6fbd7d2185dda3d364a6ca64c6ab3f44ce1077075bf66ac3a1ce788deb78768f registry foundation
-package vec 0.1.1 sha256:807efa5e5ae85ba623be9be18ddd394d797cafe400a2fd752afbc3e5842d3bbb registry foundation
+package vec 0.1.2 sha256:d3f87c28a62a2be4ccf9c9dbb637aad12b27d923450e8034c75cec920a8a9dc9 registry foundation
 edge uri octets
 edge uri vec
