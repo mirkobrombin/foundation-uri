@@ -109,9 +109,11 @@ fn Parse(value String) Result<Uri, String> {
     const wrong = cutter.head(&out)
     if wrong != "" return .Err(wrong)
     const path = cutter.rest.Copy()
-    if hasBracket(path) || hasBracket(octets.FromText(inside(out.Query))) {
-        return .Err("brackets need an escape")
-    }
+    const last = octets.FromText(inside(out.Fragment))
+    const isWrong = hasBracket(path) || hasBracket(last) ||
+        hasBracket(octets.FromText(inside(out.Query)))
+    if isWrong return .Err("brackets need an escape")
+    if last.Find(35, 0).IsSome() return .Err("number sign needs an escape")
     out.Path = written(path)
     .Ok(out)
 }
@@ -128,6 +130,10 @@ fn authorityFault(authority octets.Octets) String {
     const user = lastOf(authority, 64)
     var start usize = 0
     if user.IsSome() {
+        const name = authority.Part(0, placeOr(user, 0))
+        if hasBracket(name) || name.Find(64, 0).IsSome() {
+            return "name of the user is not right"
+        }
         start = placeOr(user, 0) + 1
     }
     if start < authority.Len() && authority.At(start) == 91 {
@@ -226,6 +232,8 @@ fn isFour(value octets.Octets) bool {
             continue
         }
         if code < 48 || code > 57 || digits == 3 return false
+        // A zero at the start could mean an octal number.
+        if digits > 0 && number == 0 return false
         number = number * 10 + code - 48
         digits += 1
         if number > 255 return false

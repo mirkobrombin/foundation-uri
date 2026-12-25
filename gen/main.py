@@ -86,7 +86,7 @@ def address():
     if random.random() < 0.4:
         out = out.replace(":", "::", 1)
     if random.random() < 0.2:
-        out += ":" + random.choice(["1.2.3.4", "1.2.3", "1.2.3.256", "1.2.3.4.5"])
+        out += ":" + random.choice(["1.2.3.4", "1.2.3", "1.2.3.256", "1.2.3.4.5", "1.02.3.4", "0.0.0.0"])
     return out
 
 

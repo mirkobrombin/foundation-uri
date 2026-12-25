@@ -124,7 +124,9 @@ test "parts are found" {
     const wrong = [
         "http://a b/", "http://a:b/", "http://a:123456/", "http://[1::2::3]/",
         "http://[::1/", "http://é.it/", "/%2", "/%zz", "/a[1]", "1a:b",
-        "a\"b", "http://[1.2.3.4]/", "http://%C3%A9/", "/a\nb", ":a"
+        "a\"b", "http://[1.2.3.4]/", "http://%C3%A9/", "/a\nb", ":a",
+        "http://[::ffff:01.2.3.4]/", "http://[@a/", "http://a@b@c/", "#a#b",
+        "#[a]"
     ]
     for value in wrong {
         match Parse(value) {
